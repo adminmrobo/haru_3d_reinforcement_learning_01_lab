@@ -74,11 +74,11 @@ git clone https://github.com/adminmrobo/fruitfly-lab-expressions ../fruitfly-lab
 python3 tools/experiment.py     # data/rl_run.json (두 번 실행해 같은 파일)
 python3 tools/sprites.py        # data/sprites.json
 python3 tools/write_lines.py    # 대사·표정·만화 (길이·숫자·금지 표현 점검)
-python3 tools/cover.py          # 임시 표지·썸네일
+python3 tools/cover.py          # (그림이 없을 때만) 임시 표지·썸네일
 python3 tools/build_page.py     # index.html
 ```
 
-Genspark 그림(표지·만화 4장·만약 카드 3장·썸네일)이 오면 `docs/genspark_prompts.md`의 저장 이름으로 넣고 `build_page.py`만 다시 돌립니다. 지금 표지·썸네일은 캐릭터 팩 + 실험 자취로 만든 임시판입니다.
+표지·만화 4장·만약 카드 3장·썸네일은 Genspark 16비트 픽셀아트 그림입니다(2026-11-29, 지시문 `docs/genspark_prompts.md`, 캐릭터 정본 `docs/refs/`). `cover.py`는 그림이 있으면 덮어쓰지 않습니다.
 
 ## 폴더
 
@@ -86,7 +86,7 @@ Genspark 그림(표지·만화 4장·만약 카드 3장·썸네일)이 오면 `d
 data/rl_run.json      실험 기록: 학습 곡선, Q표 스냅숏(V·최선 행동), 첫 비행·학습 뒤 비행 자취, 만약 B 결과·자취
 docs/genspark_prompts.md   Genspark 그림 지시문 9장(표지·만화 4·만약 카드 3·홈 썸네일), 파일별 완성본은 docs/genspark_prompts/
 index.html            완성 페이지 (한 파일)
-images/               표지·썸네일(임시판), comic/ 만화 자리
+images/               표지·썸네일·만약 카드 3장, comic/ 만화 4장 (Genspark)
 tools/                scenes.js 장면 · page_template.html 틀 · comic.js · end.js · build_page.py · write_lines.py · sprites.py · cover.py
 tools/experiment.py   실험 재현 (시드 고정, 두 번 실행해 같은 파일 확인)
 ```

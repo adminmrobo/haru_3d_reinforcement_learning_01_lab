@@ -45,6 +45,10 @@ def build(thumb=False):
     return im
 
 
-build().save("images/cover.webp", "WEBP", quality=82, method=6)
-build(thumb=True).save("images/thumb_ep10.webp", "WEBP", quality=82, method=6)
-print("cover · thumb")
+import os, sys
+if os.path.exists("images/cover.webp") and "--force" not in sys.argv:   # 2026-11-29 Genspark 그림이 들어감 → 덮어쓰지 않음
+    print("Genspark 표지가 있어 건너뜀 (임시판으로 되돌리려면 --force)")
+else:
+    build().save("images/cover.webp", "WEBP", quality=82, method=6)
+    build(thumb=True).save("images/thumb_ep10.webp", "WEBP", quality=82, method=6)
+    print("cover · thumb")
