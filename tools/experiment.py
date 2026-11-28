@@ -3,6 +3,11 @@
 초파리가 7 × 7 × 7 격자 공간(X1·X2·X3 = 위치)을 날며 보상만으로 꿀 가는 길을 배운다.
 표 방식 Q-러닝(신경망 없음). 순수 NumPy, 시드 고정.
 
+두 가지 '만약' 세계
+  만약 A: 꿀 하나뿐인 세계        — Q를 0에서 시작해도 저절로 돌아다님, ε는 학습 중 점수를 깎는 대가
+  만약 B: 출발 옆에 작은 꿀(+0.2) — Q를 0에서 시작하면 ε와 상관없이 작은 꿀에 머묾,
+                                    기대를 높게(Q 0.5) 시작한 '호기심 초파리'는 큰 꿀을 찾음
+
     python3 tools/experiment.py        → data/rl_run.json
 두 번 실행해 같은 파일이 나오는지 확인한다.
 """
@@ -17,6 +22,8 @@ HONEY = (6, 6, 6)                       # 꿀 +1, 도착하면 끝
 GAP = (3, 5, 1)                         # 거미줄 벽(x = 3)에 난 구멍 하나
 WEBS = {(3, y, z) for y in range(N) for z in range(N)} - {GAP}   # 거미줄 −1, 걸리면 끝
 STEP_COST = -0.01
+DECOY, DECOY_R = (1, 1, 0), 0.2         # 만약 B의 작은 꿀(두 걸음 옆, 도착하면 끝)
+CURIOUS_Q0 = 0.5                        # 호기심 초파리: 모든 Q를 0.5에서 시작
 ACTIONS = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 ACT_NAME = ["+x1", "-x1", "+x2", "-x2", "+x3", "-x3"]
 MAX_STEPS = 200
@@ -32,11 +39,13 @@ def idx(s):
     return (s[0] * N + s[1]) * N + s[2]
 
 
-def step(s, a):
+def step(s, a, decoy=False):
     d = ACTIONS[a]
     n = tuple(min(N - 1, max(0, s[i] + d[i])) for i in range(3))   # 벽에 부딪히면 제자리
     if n == HONEY:
         return n, 1.0, True
+    if decoy and n == DECOY:
+        return n, DECOY_R, True
     if n in WEBS:
         return n, -1.0, True
     return n, STEP_COST, False
@@ -47,11 +56,11 @@ def greedy(q, rng):
     return int(rng.choice(best))
 
 
-def run_episode(Q, eps, rng, learn=True, record=False):
+def run_episode(Q, eps, rng, learn=True, record=False, decoy=False):
     s, ret, path = START, 0.0, [START]
     for t in range(MAX_STEPS):
         a = int(rng.integers(6)) if rng.random() < eps else greedy(Q[idx(s)], rng)
-        n, r, done = step(s, a)
+        n, r, done = step(s, a, decoy)
         if learn:
             target = r if done else r + GAMMA * Q[idx(n)].max()
             Q[idx(s), a] += ALPHA * (target - Q[idx(s), a])
@@ -107,6 +116,20 @@ def first_cross(wins, level=0.9, win=20):
     return int(hit[0] + win) if hit.size else None
 
 
+def world_b(seed, eps, q0):
+    """만약 B: 큰 꿀을 처음 찾은 회차, 학습 뒤(ε 0) 큰 꿀에 가는지, 학습 뒤 자취."""
+    rng = np.random.default_rng(seed)
+    Q = np.full((N ** 3, 6), float(q0))
+    found = None
+    for e in range(1, EPISODES + 1):
+        _, _, _, path = run_episode(Q, eps, rng, record=True, decoy=True)
+        if found is None and path[-1] == HONEY:
+            found = e
+    _, _, _, path = run_episode(Q, 0.0, np.random.default_rng(1000 + seed), learn=False,
+                                record=True, decoy=True)
+    return found, path[-1] == HONEY, path
+
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     shortest = sum(abs(a - b) for a, b in zip(START, HONEY))
@@ -135,6 +158,16 @@ def main():
         last = [float(np.mean(train(s, eps)[2][-100:])) for s in SEEDS]
         eps_cmp.append({"eps": eps, "last100_return": round(float(np.mean(last)), 3)})
 
+    # 4) 만약 B: 출발 두 걸음 옆 작은 꿀
+    b_cases = [("eps0", 0.0, 0.0), ("eps0.1", 0.1, 0.0), ("eps0.5", 0.5, 0.0), ("curious", 0.0, CURIOUS_Q0)]
+    world_b_out, b_paths = [], {}
+    for name, eps, q0 in b_cases:
+        res = [world_b(s, eps, q0) for s in SEEDS]
+        world_b_out.append({"case": name, "eps": eps, "q0": q0,
+                            "big_honey_rate": round(float(np.mean([r[1] for r in res])), 3),
+                            "first_found": [r[0] for r in res]})
+        b_paths[name] = res[0][2]
+
     curve_steps = np.mean([r[1] for r in main_runs], axis=0)
     curve_win = np.mean([r[3] for r in main_runs], axis=0)
 
@@ -153,6 +186,8 @@ def main():
             "first_90pct_episode_mean": round(float(np.mean([c for c in cross if c])), 1),
             "eps_compare": eps_cmp,
         },
+        "world_b": {"decoy": DECOY, "decoy_reward": DECOY_R, "curious_q0": CURIOUS_Q0,
+                    "cases": world_b_out, "paths": b_paths},
         "curve": {"steps": [round(float(v), 2) for v in curve_steps],
                   "success": [round(float(v), 3) for v in curve_win]},
         "snapshots": snaps,
@@ -162,6 +197,7 @@ def main():
     with open(os.path.join(root, "data", "rl_run.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(out["key"], ensure_ascii=False, indent=1))
+    print(json.dumps(out["world_b"]["cases"], ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
