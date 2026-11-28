@@ -168,6 +168,10 @@ def main():
                             "first_found": [r[0] for r in res]})
         b_paths[name] = res[0][2]
 
+    # 5) 그림용: 무작위 비행 자취 5개(시드 0)
+    rr = np.random.default_rng(3000)
+    rand_paths = [run_episode(np.zeros((N ** 3, 6)), 1.0, rr, learn=False, record=True)[3] for _ in range(5)]
+
     curve_steps = np.mean([r[1] for r in main_runs], axis=0)
     curve_win = np.mean([r[3] for r in main_runs], axis=0)
 
@@ -182,6 +186,7 @@ def main():
             "random_web": round(rand_web, 3),
             "learned_steps": round(float(np.mean(eval_steps)), 1),
             "learned_success": round(float(np.mean(eval_win)), 3),
+            "first_honey_episode": [int(np.argmax(r[3])) + 1 for r in main_runs],
             "first_90pct_episode": cross,
             "first_90pct_episode_mean": round(float(np.mean([c for c in cross if c])), 1),
             "eps_compare": eps_cmp,
@@ -191,7 +196,7 @@ def main():
         "curve": {"steps": [round(float(v), 2) for v in curve_steps],
                   "success": [round(float(v), 3) for v in curve_win]},
         "snapshots": snaps,
-        "paths": {"first": first_path, "learned": learned_path},
+        "paths": {"first": first_path, "learned": learned_path, "random": rand_paths},
     }
     os.makedirs(os.path.join(root, "data"), exist_ok=True)
     with open(os.path.join(root, "data", "rl_run.json"), "w", encoding="utf-8") as f:

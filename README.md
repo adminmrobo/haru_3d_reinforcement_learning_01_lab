@@ -1,11 +1,10 @@
-# 조수 하루의 3차원 실험실 · EP.10 — 정답 대신 꿀 한 방울 (준비 중)
+# 조수 하루의 3차원 실험실 · EP.10 — 정답 대신 꿀 한 방울
 
 > 지도학습(EP.07, 정답 있음) → 비지도학습(EP.09, 정답 없음) → **강화학습(정답 대신 보상)**. 초파리가 X1·X2·X3 세 축의 격자 공간을 날며, 아무도 정답을 알려 주지 않아도 보상만으로 꿀 가는 길을 배웁니다.
 
-- 페이지(예정): https://adminmrobo.github.io/haru_3d_reinforcement_learning_01_lab/
-- 진행: 조수 하루 · 초파리(에이전트, 직접 날며 시행착오) · 주판봇(Q표 기록 담당)
+- 페이지: `index.html` (GitHub Pages, 한 파일) → https://adminmrobo.github.io/haru_3d_reinforcement_learning_01_lab/
+- 진행: 조수 하루 · 초파리 연구원(에이전트, 직접 날며 시행착오) · 주판봇(Q표 기록 담당) · 박사(만화, 꿀을 숨긴 출제자) · 미공개 식구 X1·X2·X3(실루엣)는 세 축의 주인
 - 질문: **정답 없이 보상만 받아도 길을 배울 수 있을까?**
-- 지금 올라간 것: 실험 재현 코드와 실험 기록. 페이지는 만드는 중
 
 ## 실험 세계
 
@@ -42,19 +41,59 @@
 
 무작위 움직임(ε)만으로는 거미줄 구멍 너머까지 닿지 못했고, "모르는 곳엔 좋은 게 있을 거야"라고 기대를 높게 시작한 초파리(낙관적 초깃값)만 큰 꿀을 찾았습니다.
 
-핵심 숫자 3개는 페이지를 만들며 확정합니다.
+## 핵심 숫자
+
+| 핵심 숫자 | 화면 값 | 재현 코드 원래 값 |
+|---|---|---|
+| 걸음 수 · 무작위 → 학습 뒤 (최단 18) | **35.9 → 18.0** | 35.9 → 18.0 |
+| 성공률 90%를 넘긴 학습 회차 | **259회** | 230 · 290 · 278 · 261 · 237 → 259.2 |
+| 만약 B · 큰 꿀에 가는 비율, 보통 → 호기심 초파리 | **0% → 100%** | 0.0 → 1.0 |
+
+그 밖: 꿀을 처음 맛본 회차 108 · 137 · 142 · 125 · 138 → 평균 130 · 학습 뒤 자리 값 V 출발 0.302 · 거미줄 구멍 0.596
+
+## 파트 (0번 만화 + 10개, 대사 41개 + 만화 4)
+
+| # | 파트 | 장면 |
+|---|---|---|
+| 0 | 만화로 보는 상황 | 만화 4장(박사가 꿀을 숨김 → 거미줄에 걸린 초파리 → 빈 주판 → 좌표 격자) |
+| 1 | 인트로: 정답 대신 꿀 | **3D** 처음 비행(회색, 거미줄) → 학습 뒤 비행(금색, 18걸음) |
+| 2 | 상태 공간과 보상 | **3D** 세 축 = 위치, 행동 6방향, 보상, Q표 2,058개 |
+| 3 | 에피소드와 누적 보상 | **3D** 무작위 비행 다섯 번 + 할인율 γ 곡선 |
+| 4 | 가치 V: 색 구름 | **3D** 343곳을 자리 값으로 칠한 구름 |
+| 5 | Q-러닝: 화살표 밭 | **3D** 학습 0~600회 스냅숏의 최선 행동 화살표 |
+| 6 | 탐험: 두 가지 만약 | 만약 A ε 막대 + **3D** 만약 B 작은 꿀에 머문 자취 vs 호기심 초파리 |
+| 7 | 잘 배웠나? | 걸음 수·꿀 도착 비율 학습 곡선 |
+| 8 | 연표 | 벨만 1957 · 서튼 1988 · 왓킨스 1989 · 왓킨스·다얀 1992 · 서튼·바르토 1998 |
+| 9 | 코드와 결과 | 결과 표, 줄마다 코드 강조 |
+| 10 | 정리와 대가 | 처음 vs 학습 뒤 나란히, 대가, 클리어 이벤트 |
+
+## 다시 만들기
+
+```
+git clone https://github.com/adminmrobo/fruitfly-lab-expressions ../fruitfly-lab-expressions
+python3 tools/experiment.py     # data/rl_run.json (두 번 실행해 같은 파일)
+python3 tools/sprites.py        # data/sprites.json
+python3 tools/write_lines.py    # 대사·표정·만화 (길이·숫자·금지 표현 점검)
+python3 tools/cover.py          # 임시 표지·썸네일
+python3 tools/build_page.py     # index.html
+```
+
+Genspark 그림(표지·만화 4장·만약 카드 3장·썸네일)이 오면 `docs/genspark_prompts.md`의 저장 이름으로 넣고 `build_page.py`만 다시 돌립니다. 지금 표지·썸네일은 캐릭터 팩 + 실험 자취로 만든 임시판입니다.
 
 ## 폴더
 
 ```
 data/rl_run.json      실험 기록: 학습 곡선, Q표 스냅숏(V·최선 행동), 첫 비행·학습 뒤 비행 자취, 만약 B 결과·자취
 docs/genspark_prompts.md   Genspark 그림 지시문 9장(표지·만화 4·만약 카드 3·홈 썸네일), 파일별 완성본은 docs/genspark_prompts/
+index.html            완성 페이지 (한 파일)
+images/               표지·썸네일(임시판), comic/ 만화 자리
+tools/                scenes.js 장면 · page_template.html 틀 · comic.js · end.js · build_page.py · write_lines.py · sprites.py · cover.py
 tools/experiment.py   실험 재현 (시드 고정, 두 번 실행해 같은 파일 확인)
 ```
 
 ## 출처
 
-벨만 방정식(Bellman 1957) · 시간차 학습(Sutton 1988) · Q-러닝(Watkins 1989, Watkins·Dayan 1992) — 연도·서지는 페이지 공개 전 원문 대조.
+Bellman 1957 (Dynamic Programming) · Sutton 1988 (Learning to Predict by the Methods of Temporal Differences) · Watkins 1989 (Learning from Delayed Rewards, PhD thesis) · Watkins & Dayan 1992 (Q-learning) · Sutton & Barto 1998 (Reinforcement Learning: An Introduction). 그림: 캐릭터 팩 fruitfly-lab-expressions.
 
 ---
 글 · 안상선 ((주)M-Robo 대표) · CC BY-NC 4.0
