@@ -21,7 +21,8 @@ fh = mean(K["first_honey_episode"])
 c90 = K["first_90pct_episode_mean"]
 
 s = open("tools/page_template.html", encoding="utf-8").read()
-s = s.replace("__SCENES__", open("tools/scenes.js", encoding="utf-8").read())
+IFIMG = [n if os.path.exists(f"images/{n}.webp") else None for n in ("if_a", "if_b_trap", "if_b_curious")]   # 6번 파트 만약 카드
+s = s.replace("__SCENES__", f"const IFIMG={json.dumps(IFIMG)};\n" + open("tools/scenes.js", encoding="utf-8").read())
 s = s.replace("__HARU__", open("data/sprites.json", encoding="utf-8").read())
 s = s.replace("__DATA__", dj(run))
 
