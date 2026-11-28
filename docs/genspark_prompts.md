@@ -3,7 +3,7 @@
 모든 그림 공통: 16비트 RPG 픽셀아트, 16:9, **그림 안에 글자·숫자·로고 없음**(말은 페이지 말풍선으로).
 **참고 그림을 같이 올립니다.** `docs/refs/`의 ref_haru · ref_fruitfly · ref_jupanbot_v2 · ref_doctor를 첨부합니다.
 
-> **2026-11-29 고침 — 박사가 할아버지로 나온 일**: 처음 판 꼬리에는 박사 외모를 적지 않고 "참고 그림대로"라고만 써서, 참고 그림이 반영되지 않으면 그림 모델이 흔한 '흰머리 노교수'로 채웠습니다(만화 2장·4장, 만약 A, 만약 B 갇힘). 꼬리에 정본 외모(중년, 검은 삐친 머리 + 앞머리 흰 줄, 짧은 꽁지머리, 청록 사각 안경, 검은 조끼·넥타이 + 흰 가운)를 적고 "노인 금지"를 넣었습니다. 위 네 장은 다시 생성합니다.
+> **2026-11-29 고침 — 박사가 할아버지로 나온 일**: 처음 판 꼬리에는 박사 외모를 적지 않고 "참고 그림대로"라고만 써서, 참고 그림이 반영되지 않으면 그림 모델이 흔한 '흰머리 노교수'로 채웠습니다(만화 2장·4장, 만약 A, 만약 B 갇힘). 꼬리에 정본 외모(중년, 검은 삐친 머리 + 앞머리 흰 줄, 짧은 꽁지머리, 청록 사각 안경, 검은 조끼·넥타이 + 흰 가운)를 적고 "노인 금지"를 넣었습니다. 위 네 장은 다시 생성해 넣었습니다(2026-11-29). 홈 썸네일에도 노교수가 남아 있어 당분간 표지를 썸네일로 쓰고, 아래 9번 지시문(박사 조건 추가)으로 다시 생성합니다.
 저장 이름은 장마다 적었습니다. 그림을 넣은 뒤 페이지 빌드를 다시 돌리면 임시 그림 자리가 바뀝니다. 파일마다 꼬리까지 붙은 완성본은 `docs/genspark_prompts/*.txt`에 있습니다.
 
 ## 무엇에 쓰나
@@ -106,7 +106,7 @@ Single scene. Same lattice cube with the tiny honey drop near the start corner. 
 저장: `thumbs/haru_lab/ep10.webp (960 폭, 홈 저장소)`
 
 ```
-Square-ish thumbnail composition, 16:9. Big and simple: on a white grid floor, a glowing dot lattice cube; a bold golden flight trail zigzags from the bottom-left corner through a hole in a silvery spider web to a big glowing golden honey drop at the top-right corner. The FRUIT FLY RESEARCHER flies along the trail with a happy face. HARU's upper body in the lower left corner, pointing and smiling. Strong contrast, readable at small size.
+Square-ish thumbnail composition, 16:9. Big and simple: on a white grid floor, a glowing dot lattice cube; a bold golden flight trail zigzags from the bottom-left corner through a hole in a silvery spider web to a big glowing golden honey drop at the top-right corner. The FRUIT FLY RESEARCHER flies along the trail with a happy face. HARU's upper body in the lower left corner, pointing and smiling. Strong contrast, readable at small size. If the Doctor is drawn, he must match THE DOCTOR exactly (middle-aged, black spiky hair with one white streak, teal glasses) — never an elderly white-haired scientist.
 ```
 (+ 공통 꼬리)
 
